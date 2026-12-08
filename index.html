@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImagePrinter — multiple images per page</title>
+<link rel="stylesheet" href="styles.css">
+<style id="page-style"></style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    ImagePrinter
+  </div>
+  <button id="btn-add">＋ Add images</button>
+  <button id="btn-sort" title="Sort by file name in natural order (page2 before page10)">Sort A–Z</button>
+  <button id="btn-clear">Clear all</button>
+  <span id="status" class="status"></span>
+  <div class="spacer"></div>
+  <label class="inline">Quality
+    <select data-setting="dpi" data-type="number" title="Resolution used for printing and exporting">
+      <option value="150">150 DPI (draft)</option>
+      <option value="200">200 DPI</option>
+      <option value="300">300 DPI (print)</option>
+      <option value="600">600 DPI (max)</option>
+    </select>
+  </label>
+  <button id="btn-print" class="primary" title="Print (Ctrl+P)">Print</button>
+  <div class="btn-group">
+    <button id="btn-pdf" title="Download all pages as one PDF">PDF</button>
+    <button id="btn-png" title="Download each page as PNG">PNG</button>
+    <button id="btn-jpg" title="Download each page as JPG">JPG</button>
+  </div>
+</header>
+
+<main>
+  <aside class="left">
+    <div class="section">
+      <h3>Layout presets</h3>
+      <div id="presets" class="presets"></div>
+    </div>
+    <div class="section">
+      <h3>Grid</h3>
+      <div class="row"><label for="cols">Columns</label><input id="cols" type="number" min="1" max="10" data-setting="cols"></div>
+      <div class="row"><label for="rows">Rows</label><input id="rows" type="number" min="1" max="12" data-setting="rows"></div>
+    </div>
+    <div class="section">
+      <h3>Paper</h3>
+      <select id="paper" data-setting="paper" class="full"></select>
+      <div class="seg" data-setting="orient">
+        <button data-value="portrait">Portrait</button>
+        <button data-value="landscape">Landscape</button>
+      </div>
+    </div>
+    <div class="section">
+      <h3>Spacing</h3>
+      <div class="row"><label>Margin</label><input type="range" min="0" max="30" step="1" data-setting="margin"><output data-for="margin" data-unit=" mm"></output></div>
+      <div class="row"><label>Gap</label><input type="range" min="0" max="20" step="1" data-setting="gap"><output data-for="gap" data-unit=" mm"></output></div>
+    </div>
+    <div class="section">
+      <h3>Image fit</h3>
+      <div class="seg" data-setting="fit">
+        <button data-value="contain" title="Show the whole image inside its cell">Fit (whole)</button>
+        <button data-value="cover" title="Fill the whole cell, cropping the edges">Fill (crop)</button>
+      </div>
+      <label class="check"><input type="checkbox" data-setting="autoRotate"> Auto-rotate for best fit</label>
+    </div>
+    <div class="section">
+      <h3>Zoom (all images)</h3>
+      <div id="zooms" class="zooms"></div>
+      <div class="row"><input type="range" min="25" max="200" step="1" data-setting="zoom"><output data-for="zoom" data-unit="%"></output></div>
+      <p class="hint">Per image: click it on the page, then <b>Ctrl + scroll</b> to zoom, <b>drag</b> to move, <b>double-click</b> to reset.</p>
+    </div>
+    <div class="section">
+      <h3>Print options</h3>
+      <label class="check"><input type="checkbox" data-setting="grayscale"> Black &amp; white</label>
+      <label class="check"><input type="checkbox" data-setting="enhance"> Enhance scans (sharper text)</label>
+      <label class="check"><input type="checkbox" data-setting="cutLines"> Cut lines around images</label>
+      <label class="check"><input type="checkbox" data-setting="captions"> File name under each image</label>
+      <label class="check"><input type="checkbox" data-setting="pageNumbers"> Page numbers</label>
+    </div>
+  </aside>
+
+  <div class="workspace-wrap">
+    <div id="workspace" class="workspace">
+      <div id="empty" class="empty">
+        <div id="drop-target" class="drop-target">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <h2>Drop images or PDFs here</h2>
+          <p>or click to browse · paste with Ctrl+V</p>
+          <p class="muted">PDF (every page is added), JPG, PNG, WebP, GIF, BMP, AVIF: contracts, scans, photos, receipts…</p>
+        </div>
+      </div>
+      <div id="pages" class="pages"></div>
+    </div>
+    <div class="zoombar">
+      <button id="pz-out" title="Zoom preview out">−</button>
+      <span id="pz-val">100%</span>
+      <button id="pz-in" title="Zoom preview in">+</button>
+      <button id="pz-fit" title="Fit page width">Fit</button>
+    </div>
+  </div>
+
+  <aside class="right">
+    <div class="right-top">
+      <div id="sel" class="section sel" hidden>
+        <h3 id="sel-title">Selected image</h3>
+        <div class="sel-head">
+          <img id="sel-thumb" alt="">
+          <div class="meta"><div id="sel-name" class="name"></div><div id="sel-dims" class="sub"></div></div>
+        </div>
+        <div class="row"><label for="sel-pos">Position</label>
+          <input id="sel-pos" type="number" min="1" title="Type a position and press Enter">
+          <span id="sel-pos-of" class="muted"></span>
+        </div>
+        <div class="row"><label>Move</label>
+          <button id="sel-top" class="sm" title="Move to first (Alt+Home)">⤒ First</button>
+          <button id="sel-up" class="sm" title="Move up (Alt+↑)">↑</button>
+          <button id="sel-down" class="sm" title="Move down (Alt+↓)">↓</button>
+          <button id="sel-bottom" class="sm" title="Move to last (Alt+End)">⤓ Last</button>
+        </div>
+        <div class="row"><label>Rotate</label>
+          <button id="sel-rot-l" class="sm" title="Rotate left">⟲ Left</button>
+          <button id="sel-rot-r" class="sm" title="Rotate right">⟳ Right</button>
+          <button id="sel-rot-auto" class="sm" title="Back to automatic rotation">Auto</button>
+        </div>
+        <div class="row"><label>Zoom</label>
+          <button id="sel-zoom-out" class="sm">−</button>
+          <input id="sel-zoom" type="range" min="10" max="400" step="1">
+          <button id="sel-zoom-in" class="sm">+</button>
+          <output id="sel-zoom-val"></output>
+        </div>
+        <div class="row"><label for="sel-copies">Copies</label>
+          <input id="sel-copies" type="number" min="1" max="999">
+          <button id="sel-fill" class="sm" title="Set copies to fill one whole page">Fill page</button>
+        </div>
+        <div class="btn-row">
+          <button id="sel-reset" class="sm">Reset position</button>
+          <button id="sel-apply-all" class="sm" title="Copy this zoom and position to every image">Apply to all</button>
+          <button id="sel-remove" class="sm danger">Remove</button>
+        </div>
+      </div>
+
+      <div id="adj" class="section adj" hidden>
+        <div class="adj-head">
+          <h3>Adjust <span id="adj-scope" class="badge"></span></h3>
+          <div class="btn-row tight">
+            <button id="adj-auto" class="sm primary" title="Pick settings automatically for each selected image">✦ Auto</button>
+            <button id="adj-reset" class="sm" title="Back to the original image">Reset</button>
+          </div>
+        </div>
+        <div class="row"><label>Brightness</label><input type="range" min="-100" max="100" step="1" data-adj="brightness"><output data-adj-out="brightness"></output></div>
+        <div class="row"><label>Contrast</label><input type="range" min="-100" max="100" step="1" data-adj="contrast"><output data-adj-out="contrast"></output></div>
+        <div class="row"><label>Saturation</label><input type="range" min="-100" max="100" step="1" data-adj="saturation"><output data-adj-out="saturation"></output></div>
+        <div class="row"><label>Sharpness</label><input type="range" min="0" max="100" step="1" data-adj="sharpness"><output data-adj-out="sharpness"></output></div>
+        <label class="check"><input type="checkbox" data-adj="colorFix"> Whiten paper (removes shadows &amp; colour cast)</label>
+        <label class="check"><input type="checkbox" data-adj="trim"> Trim white borders</label>
+        <p class="hint">Saved per image and restored when you add the same file again. Adjusting several selected images at once groups them. Double-click a slider to reset it.</p>
+      </div>
+    </div>
+
+    <div class="list-head">
+      <h3>Images <span id="count" class="badge">0</span></h3>
+      <div class="btn-row tight">
+        <button id="btn-sel-all" class="sm" title="Select all (Ctrl+A)">All</button>
+        <button id="btn-sel-none" class="sm" title="Select none (Esc)">None</button>
+        <button id="btn-reverse" class="sm" title="Reverse the order of all images">Reverse</button>
+      </div>
+    </div>
+    <div id="groups" class="groups" hidden></div>
+    <p class="hint list-hint">Drag to reorder · Ctrl-click / Shift-click to select several</p>
+    <ul id="list" class="list"></ul>
+  </aside>
+</main>
+
+<input id="file-input" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
+<div id="drop-overlay" class="drop-overlay" hidden><div>Drop images or PDFs to add them</div></div>
+<div id="busy" class="busy" hidden><div class="busy-box"><div class="spinner"></div><span id="busy-text"></span></div></div>
+<div id="toast" class="toast" role="status"></div>
+<div id="print-root"></div>
+
+<script src="pdfwriter.js"></script>
+<script src="adjust.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

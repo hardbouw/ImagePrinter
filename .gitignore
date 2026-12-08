@@ -1,0 +1,6 @@
+# Packaged copies of the app
+*.zip
+# Temporary test files (may contain real documents)
+.test/
+node_modules/
+.DS_Store
