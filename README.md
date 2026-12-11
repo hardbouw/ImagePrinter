@@ -1,60 +1,79 @@
 # ImagePrinter
 
-Print many images or PDF pages per page: contracts, scans, photos, receipts. A single static web app
-with no install, no build step and no internet needed. Images never leave your computer.
+Print many images or PDF pages on one sheet, straight from the browser.
 
-## Run
+## Description
+ImagePrinter lays out images and PDF pages on a page grid so you can print contracts, scans, photos and receipts 2, 4, 9 or more to a sheet. It is a single static web app with no install, no build step and no server: open `index.html` and work offline. Files are read in the browser and are not uploaded anywhere.
 
-Open `index.html` in Chrome, Edge or Firefox (double-click works), or serve the folder:
+## Download
+There is no packaged download: ImagePrinter runs from source. Clone the repository and open `index.html` (see [Build & run locally](#build--run-locally)).
+
+## Features
+- **Add images and PDFs:** drag and drop onto the window, click **Add images**, or paste with Ctrl+V. Every page of a PDF is added as its own image (rendered at 200 DPI). New files are sorted by name in natural order (`page2` before `page10`). Password-protected PDFs are not supported.
+- **Layout presets:** 1 per page, 1 landscape, 2 stacked, 2 side by side, 4, 4 landscape, 6, 8, 9, 12 and 16 per page, and **All on 1 page**, or set columns and rows yourself.
+- **Page setup:** A4, A3, A5, US Letter and US Legal; portrait or landscape; margin and gap; **Fit** (whole image) or **Fill** (crop to the cell); auto-rotate; and a zoom for all images.
+- **Arrange:** select one image, Ctrl-click to add or remove, Shift-click for a range, or select all. Move the selection to a position, to the first or last place, or step it up and down (Alt+arrow keys); reverse or sort the list; drag in the list to reorder.
+- **Per-image control:** Ctrl+scroll on the page to zoom, drag to move, double-click to reset; rotate, set the number of copies (or fill a whole page with copies), or copy one image's zoom and position to every image.
+- **Adjust:** brightness, contrast, saturation, sharpness, **Whiten paper** (removes shadows, uneven lighting and colour casts from photographed documents) and **Trim white borders**. **Auto** tunes each selected image on its own. Images adjusted together form a group you can select again from a chip above the list.
+- **Remembers your work:** page settings and per-image adjustments are kept in the browser's local storage and restored when you add the same file again.
+- **Output:** **Print** (Ctrl+P), **PDF** (all pages in one file), **PNG** or **JPG** (one file per page). **Quality** sets the resolution; 300 DPI is good for print.
+- **Print options:** black and white, *Enhance scans* for crisper text, cut lines, file names under images and page numbers.
+
+### Printing tips
+The page size is sent to the printer automatically. If the browser's print dialog shows margins, choose **Margins: None** and **Scale: 100%** so the printout matches the preview.
+
+## Screenshots
+![Four photos on one A4 page with the 4 landscape preset](docs/screenshots/01-layout.png)
+
+![A receipt photo and a 3-page PDF laid out 2 side by side, with the receipt selected and the Adjust panel open](docs/screenshots/02-adjust.png)
+
+## Project structure
+```
+ImagePrinter/
+├── index.html        # layout and controls
+├── styles.css        # styling and print rules
+├── app.js            # layout engine, preview, interaction and export
+├── adjust.js         # image adjustments, paper whitening, border detection and Auto
+├── pdfwriter.js      # small built-in PDF writer for exports
+├── lib/              # bundled Mozilla pdf.js (Apache-2.0) with its licence files
+├── tools/
+│   └── build-pdfjs.sh  # rebuilds or upgrades the bundled pdf.js
+└── docs/screenshots/ # README images
+```
+
+## Tech stack
+- Plain HTML, CSS and JavaScript (no framework, no build step)
+- [pdf.js](https://mozilla.github.io/pdf.js/) 6.5.438 for reading PDFs, bundled as classic scripts with its JBIG2 and JPEG 2000 decoders so it also works from `file://`
+- Canvas 2D for layout, adjustments and export
+
+## Build & run locally
+Requires a current Chrome, Edge or Firefox.
+
+Open `index.html` directly (double-click works), or serve the folder:
 
 ```bash
 python3 -m http.server 8791
 ```
 
-## Use
+Then open <http://localhost:8791>.
 
-1. **Add images or PDFs:** drag & drop onto the window, click **Add images**, or paste with Ctrl+V.
-   Every page of a PDF is added as its own image (rendered at 200 DPI), so a 2-page contract
-   prints 2-up with the **2 side by side** preset. New files are sorted by name in natural
-   order (`page2` before `page10`). Password-protected PDFs are not supported.
-2. **Pick a layout preset** (1, 2, 4, 6, 8, 9, 12, 16 per page, or **All on 1 page**, which
-   picks the best grid automatically), or set columns/rows yourself.
-3. Adjust paper (A4/A3/A5/Letter/Legal), orientation, margin, gap, **Fit** (whole image) or
-   **Fill** (crop to cell), auto-rotate and the **zoom** for all images.
-4. **Select images:** click one on the page or in the list. **Ctrl-click** adds/removes,
-   **Shift-click** selects a range, **All** / Ctrl+A selects everything. The panel then acts on
-   every selected image:
-   - **Position / Move:** type a position and press Enter, or use First / ↑ / ↓ / Last
-     (Alt+↑ / Alt+↓ / Alt+Home / Alt+End). **Reverse** flips the whole list. You can also drag in
-     the list; dragging a selected image moves the whole selection.
-   - **Ctrl + scroll** on the page (or trackpad pinch) to zoom, **drag** to move, **double-click** to reset;
-     rotate, set **copies**, **Fill page**, or **Apply to all**.
-5. **Adjust** the selected images: brightness, contrast, saturation, sharpness,
-   **Whiten paper** (removes shadows, uneven lighting and colour casts from photographed documents)
-   and **Trim white borders**. **✦ Auto** tunes each selected image individually (documents get
-   whiter paper and darker text; photos a mild levels stretch). Double-click a slider to reset it.
-   - Images adjusted together become a **group** (coloured chip above the list). Click the chip
-     to select the group again; ✕ ungroups but keeps each image's settings.
-   - Settings are **saved per image** (by file name and size) and restored when you add the same
-     file again.
-6. Output: **Print** (Ctrl+P), **PDF** (all pages in one file), **PNG** or **JPG** (one file per page).
-   **Quality** sets the resolution (300 DPI is good for print).
+To rebuild or upgrade the bundled pdf.js (needs Node.js, npm and network access):
 
-Options: black & white, *Enhance scans* (grayscale + contrast for crisper text on contracts),
-cut lines, file names under images, page numbers. Settings are remembered between visits.
+```bash
+tools/build-pdfjs.sh 6.5.438   <!-- UNVERIFIED -->
+```
 
-## Printing tips
+## Deployment notes
+Not applicable: it is a static app. To host it, copy the folder to any static web host; there is no server code.
 
-The page size is sent to the printer automatically. If the browser dialog shows margins,
-choose **Margins: None** and **Scale: 100%** so the printout matches the preview exactly.
+## About
+ImagePrinter is a free app by Hardus Bouwer.
 
-## Files
+- **Support my work:** a small gift keeps these apps free. Pay any amount with PayShap (ShapID `0723755590@fnb`), or e-mail for bank details.
+- **Get in touch:** [apps@hbit.co.za](mailto:apps@hbit.co.za) · [hbit.co.za](https://hbit.co.za). Questions, ideas or a bug? No sign-up, it goes straight to me.
+- **Built with Claude:** designed and directed by Hardus Bouwer; the code was written with Claude Code by Anthropic.
+- **More apps:** Free: Disk Scout, DroidDeck, PhotoMark, ReaderDeck, CodeDeck, ScanDeck, SpeedDeck, Image Preparer, WatchDesk. For businesses: ServiceDeck, Toolify, MailDeck.
+- **Need a custom app?** [E-mail me](mailto:apps@hbit.co.za?subject=I%20need%20a%20custom%20app).
 
-- `index.html`: layout and controls
-- `styles.css`: styling and print rules
-- `app.js`: layout engine, preview, interaction and export
-- `adjust.js`: image adjustments, paper whitening, border detection and Auto
-- `pdfwriter.js`: small built-in PDF writer for exports
-- `lib/`: Mozilla pdf.js 6.5.438 (Apache-2.0), used to read PDF files. It is bundled as
-  classic scripts with its pure-JS JBIG2/JPEG 2000 decoders, so PDFs also open when
-  `index.html` is opened directly. Rebuild or upgrade it with `tools/build-pdfjs.sh [version]`.
+## Author
+Hardus Bouwer ([hardbouw](https://github.com/hardbouw)).
