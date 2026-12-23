@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>ImagePrinter</AssemblyName>
+    <RootNamespace>ImagePrinter</RootNamespace>
+    <AssemblyTitle>ImagePrinter</AssemblyTitle>
+    <ApplicationIcon>ImagePrinter.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- Application.ThemeMode (the Windows 11 look, light or dark) is marked experimental -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- One program file with .NET inside: nothing to install. -->
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <Import Project="AboutKit\AboutKit.props" />
+  <ItemGroup>
+    <ProjectReference Include="..\Core\ImagePrinter.Core.csproj" />
+    <Resource Include="ImagePrinter.ico" />
+    <None Include="..\vendor\pdfium\bin\pdfium.dll" Link="pdfium.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <Target Name="CheckPdfium" BeforeTargets="BeforeBuild" Condition="!Exists('..\vendor\pdfium\bin\pdfium.dll')">
+    <Error Text="PDFium is missing. Run windows/fetch-pdfium.sh first (build.sh does)." />
+  </Target>
+</Project>

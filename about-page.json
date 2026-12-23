@@ -1,0 +1,65 @@
+{
+  "_comment": "ImagePrinter's part of the shared About page (AboutKit): its changelog and licences. After changing it, run: python3 -I ../AboutKit/tools/aboutkit.py sync .",
+  "name": "ImagePrinter",
+  "glyph": "🖨",
+  "supportLine": "If ImagePrinter saved you some paper, a small gift keeps these apps free.",
+  "business": false,
+  "priceLabel": "free",
+  "copyrightYear": "2026",
+  "changelog": [
+    {
+      "version": "1.0",
+      "date": "December 2026",
+      "credit": "Hardus Bouwer",
+      "items": [
+        "Many images or PDF pages on one sheet: ready-made layouts, your own grid, or all on one page",
+        "Move, zoom, rotate and copy each picture, and reorder them by dragging",
+        "Auto adjusts each picture; Whiten paper removes shadows from photographed documents",
+        "Prints, or saves as PDF, PNG or JPG, up to 600 DPI",
+        "The Windows app prints straight to your printer, with the exact paper size and its real margins",
+        "Your files stay on your computer"
+      ]
+    }
+  ],
+  "licences": {
+    "summary": "Open-source libraries in this app",
+    "groups": [
+      {
+        "intro": "The Windows version reads PDF pages with PDFium, the PDF engine inside Google Chrome (BSD 3-Clause and Apache License 2.0). The ready-built library comes from the pdfium-binaries project (MIT License) and includes other open-source code with its own licences:",
+        "libraries": [
+          {"name": "PDFium", "by": "The PDFium Authors", "version": "chromium/8138"},
+          {"name": "pdfium-binaries", "by": "Benoît Blanchon", "version": "chromium/8138"}
+        ],
+        "links": [
+          {"label": "Read the PDFium licence", "title": "PDFium licence", "file": "windows/licenses/pdfium.txt"},
+          {"label": "Read the pdfium-binaries licence", "title": "pdfium-binaries licence", "file": "windows/licenses/pdfium-binaries.txt"},
+          {"label": "Licences of the code inside PDFium", "title": "Third-party code in PDFium", "file": "windows/licenses/pdfium-third-party.txt"}
+        ]
+      },
+      {
+        "intro": "It also carries the .NET runtime and WPF, under the MIT License:",
+        "libraries": [
+          {"name": ".NET and WPF", "by": "Microsoft and the .NET Foundation", "version": "10"}
+        ],
+        "links": [
+          {"label": "Read the .NET licence", "url": "https://github.com/dotnet/runtime/blob/main/LICENSE.TXT"},
+          {"label": ".NET third-party notices", "url": "https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT"}
+        ]
+      },
+      {
+        "intro": "The web version reads PDF pages with pdf.js, under the Apache License 2.0. Its image decoders keep their own licences:",
+        "libraries": [
+          {"name": "pdf.js", "by": "Mozilla Foundation", "version": "6.5.438"}
+        ],
+        "links": [
+          {"label": "Read the pdf.js licence", "title": "pdf.js licence", "file": "lib/LICENSE-pdfjs.txt"},
+          {"label": "JBIG2 decoder licence", "title": "JBIG2 decoder licence", "file": "lib/LICENSE-jbig2.txt"},
+          {"label": "JPEG 2000 decoder licence", "title": "OpenJPEG licence", "file": "lib/LICENSE-openjpeg.txt"}
+        ]
+      }
+    ]
+  },
+  "targets": [
+    {"platform": "wpf", "dir": "windows/App/AboutKit"}
+  ]
+}

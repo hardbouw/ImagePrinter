@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Everything that needs no Windows: layout, adjustments, page drawing, PDF writing. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ImagePrinter.Core</RootNamespace>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+</Project>

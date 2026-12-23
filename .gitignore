@@ -5,3 +5,8 @@
 .test/
 node_modules/
 .DS_Store
+# Windows build
+windows/vendor/
+build/
+bin/
+obj/
