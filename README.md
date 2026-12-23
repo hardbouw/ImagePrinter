@@ -6,7 +6,7 @@ Print many images or PDF pages on one sheet, straight from the browser.
 ImagePrinter lays out images and PDF pages on a page grid so you can print contracts, scans, photos and receipts 2, 4, 9 or more to a sheet. It is a single static web app with no install, no build step and no server: open `index.html` and work offline. Files are read in the browser and are not uploaded anywhere.
 
 ## Download
-There is no packaged download: ImagePrinter runs from source. Clone the repository and open `index.html` (see [Build & run locally](#build--run-locally)).
+Get [ImagePrinter-1.0.zip](https://github.com/hardbouw/ImagePrinter/releases/download/v1.0/ImagePrinter-1.0.zip) from the [latest release](https://github.com/hardbouw/ImagePrinter/releases/latest), unzip it and open `index.html` in Chrome, Edge or Firefox. Nothing to install.
 
 ## Features
 - **Add images and PDFs:** drag and drop onto the window, click **Add images**, or paste with Ctrl+V. Every page of a PDF is added as its own image (rendered at 200 DPI). New files are sorted by name in natural order (`page2` before `page10`). Password-protected PDFs are not supported.
@@ -38,6 +38,7 @@ ImagePrinter/
 ├── lib/              # bundled Mozilla pdf.js (Apache-2.0) with its licence files
 ├── tools/
 │   └── build-pdfjs.sh  # rebuilds or upgrades the bundled pdf.js
+├── releases/         # the app as a zip
 └── docs/screenshots/ # README images
 ```
 

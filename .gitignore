@@ -1,5 +1,6 @@
 # Packaged copies of the app
 *.zip
+!releases/*.zip
 # Temporary test files (may contain real documents)
 .test/
 node_modules/
